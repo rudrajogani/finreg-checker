@@ -1,6 +1,6 @@
 import pytest
 
-from app.regulations import CFR_LEVELS, FINRA_LEVELS, build_provisions, load_manifest, load_provisions, next_path
+from app.regulations import CFR_LEVELS, FINRA_LEVELS, FOLDER, build_provisions, load_manifest, load_provisions, next_path
 
 
 @pytest.mark.parametrize("current, marker, levels, expected", [
@@ -39,3 +39,13 @@ def test_known_citations_have_the_right_text(reg_id, citation, words):
     provisions = load_provisions(path)
     assert len({p.citation for p in provisions}) == len(provisions)
     assert words in next(p.text for p in provisions if p.citation == citation)
+
+
+@pytest.mark.parametrize("name", ["can_spam_16cfr316", "sec_206_4_1"])
+def test_the_pdf_gives_the_same_paragraphs_as_the_xml(name):
+    """The XML labels every paragraph, so it is the answer key for the PDF reader."""
+    if not (FOLDER / f"{name}.pdf").exists():
+        pytest.skip("PDF files are not shared with the project")
+    from_xml, from_pdf = load_provisions(f"{name}.xml"), load_provisions(f"{name}.pdf")
+    assert [(p.citation, p.text, p.context) for p in from_pdf] == [(p.citation, p.text, p.context) for p in from_xml]
+    assert all(p.page for p in from_pdf)

@@ -21,6 +21,10 @@ FOLDER = ROOT / "data" / "regulations"
 ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"]
 MARKER = re.compile(r"\(([A-Za-z]{1,5}|\d{1,2})\)\s*")
 TITLE_THEN_MARKER = re.compile(r"([A-Z][\w\- ]{2,60}\.)\s+(?=\((?:i|1|A)\)\s)")  # "(4) Exemptions. (i) A ..."
+SECTION_HEAD = re.compile(r"§\s*(\d+\.\S+)\s+(.*)")         # "§ 316.2 Definitions."
+HISTORY_NOTE = re.compile(r"\[\d+ FR ")                      # "[86 FR 13024, Mar. 5, 2021 ...]"
+# Reading a PDF adds spaces at line ends and where the font changes: "CAN- SPAM", "( 1 )", "that ,"
+EXTRA_SPACE = re.compile(r"(?<=\w-) (?=\w)|(?<=\() | (?=[),;:.])")
 
 # The order in which each regulation nests its numbering.
 FINRA_LEVELS = ["a", "1", "A", "i"]
@@ -32,7 +36,7 @@ class Provision:
     citation: str
     text: str
     context: str
-    page: int | None = None  # the XML files have no pages
+    page: int | None = None  # XML files have no pages
 
 
 @dataclass
@@ -48,7 +52,11 @@ def load_manifest() -> dict[str, dict]:
 
 def load_provisions(filename: str) -> list[Provision]:
     path = FOLDER / filename
-    return _load_finra(path) if path.suffix == ".pdf" else _load_cfr(path)
+    if path.suffix == ".xml":
+        return _build_sections(_read_cfr_xml(path))
+    if path.name.startswith("finra"):
+        return _load_finra(path)
+    return _build_sections(_read_cfr_pdf(path))
 
 
 def _load_finra(path: Path) -> list[Provision]:
@@ -62,14 +70,40 @@ def _load_finra(path: Path) -> list[Provision]:
     return build_provisions("2210", paragraphs, FINRA_LEVELS)
 
 
-def _load_cfr(path: Path) -> list[Provision]:
+# SEC and CAN-SPAM rules are both in the CFR (the US government's rule book). We can read
+# them as XML or as PDF. Both give the same thing: a list of (section heading, paragraphs).
+Section = tuple[str, list[tuple[str, int | None]]]
+
+
+def _read_cfr_xml(path: Path) -> list[Section]:
+    return [
+        (_clean("".join(section.find("HEAD").itertext())),
+         [(_clean("".join(p.itertext())), None) for p in section.iter("P")])
+        for section in ET.parse(path).getroot().iter("DIV8")
+    ]
+
+
+def _read_cfr_pdf(path: Path) -> list[Section]:
+    sections: list[Section] = []
+    for block in parse_pdf(path).blocks:
+        text = EXTRA_SPACE.sub("", block.text)
+        if SECTION_HEAD.match(text):
+            sections.append((text, []))
+        elif sections and not HISTORY_NOTE.match(text):  # skip the lines above the first section
+            sections[-1][1].append((text, block.page))
+    return sections
+
+
+def _build_sections(sections: list[Section]) -> list[Provision]:
     provisions: list[Provision] = []
-    for section in ET.parse(path).getroot().iter("DIV8"):
-        head = " ".join("".join(section.find("HEAD").itertext()).split())
-        number, title = re.match(r"§\s*(\S+)\s+(.*)", head).groups()
-        paragraphs = [(" ".join("".join(p.itertext()).split()), None) for p in section.iter("P")]
+    for head, paragraphs in sections:
+        number, title = SECTION_HEAD.match(head).groups()
         provisions += build_provisions(number.removeprefix("275."), paragraphs, CFR_LEVELS, title)
     return provisions
+
+
+def _clean(text: str) -> str:
+    return " ".join(text.split())
 
 
 def build_provisions(
@@ -89,6 +123,7 @@ def build_provisions(
                 rest = rest[inline.end():]
         if rest:
             nodes[-1].lines.append(rest)
+            nodes[-1].page = nodes[-1].page or page  # opening text has no number of its own
 
     text_of = {tuple(n.path): " ".join(n.lines) for n in nodes}
     result = []

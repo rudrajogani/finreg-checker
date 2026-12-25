@@ -8,13 +8,13 @@ finra_2210:
   source: https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210
 sec_marketing:
   name: SEC Rule 206(4)-1
-  file: sec_206_4_1.xml
+  file: sec_206_4_1.pdf
   applies_to: [brochure, email]
   retrieved_as_of: 2026-12-22
   source: https://www.ecfr.gov/current/title-17/section-275.206(4)-1
 can_spam:
   name: CAN-SPAM Rule
-  file: can_spam_16cfr316.xml
+  file: can_spam_16cfr316.pdf
   applies_to: [email]       # it only covers commercial email, never brochures
   retrieved_as_of: 2026-12-22
   source: https://www.ecfr.gov/current/title-16/part-316
