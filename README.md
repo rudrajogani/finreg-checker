@@ -18,26 +18,22 @@ Stop it with `docker compose stop`. Your data is kept.
 
 ## How it works
 
-```
-browser -> api (FastAPI) -> redis (queue) -> worker (Celery) -> AI provider
-              |                                  |
-              +------ PostgreSQL + pgvector -----+
-```
+![Architecture of the FinReg Checker](docs/architecture.png)
 
-| Part | Job |
-|---|---|
-| api | Checks the upload, saves it, creates a job, answers at once with a job id |
-| redis | Carries "please do job X" to the worker |
+| Part   | Job                                                                                    |
+| ------ | -------------------------------------------------------------------------------------- |
+| api    | Checks the upload, saves it, creates a job, answers at once with a job id              |
+| redis  | Carries "please do job X" to the worker                                                |
 | worker | Reads the document, finds regulations, asks the AI, verifies quotes, writes the report |
-| db | Regulations with embeddings, and the state and result of every job |
+| db     | Regulations with embeddings, and the state and result of every job                     |
 
-| Request | Result |
-|---|---|
-| `POST /checks` | 202 and a job id |
-| `GET /checks/{id}` | queued, running, done or failed, with the findings |
-| `GET /checks/{id}/report` | The Word report |
-| `GET /search?q=...` | Matching regulation paragraphs |
-| `GET /health` | Are the database and queue reachable? |
+| Request                   | Result                                             |
+| ------------------------- | -------------------------------------------------- |
+| `POST /checks`            | 202 and a job id                                   |
+| `GET /checks/{id}`        | queued, running, done or failed, with the findings |
+| `GET /checks/{id}/report` | The Word report                                    |
+| `GET /search?q=...`       | Matching regulation paragraphs                     |
+| `GET /health`             | Are the database and queue reachable?              |
 
 ## When something goes wrong
 
