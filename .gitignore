@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+models/
+output/
+# FINRA text is copyrighted: keep it local
+data/regulations/finra_2210.pdf
+docs/interview_guide.md
+docs/sql_practice.html
+experiments/
+*.pdf
+*.docx

@@ -1,0 +1,17 @@
+# Used to measure the search. `expected`: any of these citations (or a paragraph inside one) is correct.
+# Chosen by the project author before running the search, not by a compliance expert.
+- {doc_type: brochure, query: "We guarantee 12% returns every year, whatever the market does.", expected: ["2210(d)(1)(B)", "2210(d)(1)(F)"]}
+- {doc_type: brochure, query: "There is no risk of losing your money when you invest with us.", expected: ["2210(d)(1)(B)", "2210(d)(1)(D)", "206(4)-1(a)(1)", "206(4)-1(a)(4)"]}
+- {doc_type: brochure, query: "Our 2025 result shows what new investors will earn in 2027.", expected: ["2210(d)(1)(F)"]}
+- {doc_type: brochure, query: "Three of our recent picks, Alder Robotics, Finch Cloud and Tern Bio, each more than doubled.", expected: ["206(4)-1(a)(5)", "2210(d)(7)(C)"]}
+- {doc_type: brochure, query: "These are the values our investors will reach by the end of each year.", expected: ["2210(d)(1)(F)", "206(4)-1(d)(6)", "206(4)-1(e)(8)"]}
+- {doc_type: brochure, query: "All income from the portfolio is tax-free.", expected: ["2210(d)(4)(A)", "2210(d)(4)(B)"]}
+- {doc_type: brochure, query: "NovaCrest is recommended by FINRA for long-term investors.", expected: ["2210(e)"]}
+- {doc_type: brochure, query: "Must we show returns after fees as well as before fees?", expected: ["206(4)-1(d)(1)"]}
+- {doc_type: brochure, query: "What warnings must go with a quote from a happy client?", expected: ["2210(d)(6)(B)", "206(4)-1(b)(1)"]}
+- {doc_type: brochure, query: "Who has to approve an advert before it is published?", expected: ["2210(b)(1)(A)"]}
+- {doc_type: brochure, query: "Does the company's name have to appear?", expected: ["2210(d)(3)"]}
+- {doc_type: brochure, query: "We paid to receive this award.", expected: ["206(4)-1(c)(2)(iii)"]}
+- {doc_type: brochure, query: "Explain the risks together with the benefits", expected: ["206(4)-1(a)(4)", "2210(d)(1)(D)"]}
+- {doc_type: email, query: "Can we charge people to unsubscribe?", expected: ["316.5"]}
+- {doc_type: brochure, query: "2210(d)(1)(B)", expected: ["2210(d)(1)(B)"]}

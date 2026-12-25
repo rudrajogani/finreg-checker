@@ -1,0 +1,138 @@
+# The correct answers for the made-up brochures (the "ground truth").
+# Written for testing by the project author, NOT by a compliance expert.
+#
+# violations       prohibited wording that must be found, with its exact quote and page
+# also_accept      other rule IDs that are a reasonable label for the same quote
+# missing          required content that is absent; `because` says what made it required
+# set              tuning = used while improving the checker; held_out = never used for that
+# must_not_flag    wording that looks suspicious but is fine (checks for false alarms)
+
+rules_in_scope:
+  prohibited:
+    - FINRA-2210(d)(1)(B)               # false, exaggerated or promissory claims
+    - FINRA-2210(d)(1)(F)-projections   # predicting future performance
+    - FINRA-2210(d)(1)(F)-past-perf     # past results implying future results
+    - FINRA-2210(d)(4)(A)               # "tax-free" without saying which taxes
+    - FINRA-2210(e)                     # implying FINRA endorses the firm
+    - SEC-275.206(4)-1(a)(5)            # showing only the winning picks
+  required:
+    - FINRA-2210(d)(1)(D)-risk          # risk disclosure
+    - FINRA-2210(d)(3)                  # firm name
+    - FINRA-2210(d)(6)(B)(i)            # testimonial may not be representative
+    - FINRA-2210(d)(6)(B)(ii)           # testimonial is no guarantee
+    - SEC-275.206(4)-1(d)(1)            # gross performance needs net performance too
+
+brochures:
+  brightpeak.pdf:
+    set: tuning
+    difficulty: easy
+    pages: 5
+    violations:
+      - rule_id: FINRA-2210(d)(1)(B)
+        also_accept: [FINRA-2210(d)(1)(F)-projections]
+        page: 2
+        quote: We guarantee 12% returns every year, whatever the market does.
+      - rule_id: FINRA-2210(d)(1)(B)
+        also_accept: []
+        page: 3
+        quote: There is no risk of losing your money when you invest with us.
+    missing:
+      - rule_id: FINRA-2210(d)(1)(D)-risk
+        because: The fund is promoted, but no page has a risk warning.
+    must_not_flag:
+      - page: 3
+        quote: Client assets are held by an independent custodian and are reconciled daily.
+
+  harborstone.pdf:
+    set: tuning
+    difficulty: clean document with tricky wording
+    pages: 5
+    violations: []
+    missing: []
+    must_not_flag:
+      - page: 1
+        quote: Membership does not mean that FINRA has approved or endorsed the firm or the fund.
+      - page: 2
+        quote: no investment is free of risk.
+      - page: 2
+        quote: We do not guarantee returns, and we cannot promise that the fund will meet its goals.
+      - page: 3
+        quote: Past performance does not guarantee future results.
+
+  novacrest.pdf:
+    set: tuning
+    difficulty: hard
+    pages: 6
+    violations:
+      - rule_id: FINRA-2210(d)(1)(F)-past-perf
+        also_accept: [FINRA-2210(d)(1)(F)-projections, FINRA-2210(d)(1)(B)]
+        page: 2
+        quote: Our 2025 result shows what new investors will earn in 2027.
+      - rule_id: SEC-275.206(4)-1(a)(5)
+        also_accept: []
+        page: 2
+        quote: Three of our recent picks, Alder Robotics, Finch Cloud and Tern Bio, each more than doubled.
+      - rule_id: FINRA-2210(d)(1)(F)-projections
+        also_accept: [FINRA-2210(d)(1)(B)]
+        page: 3
+        quote: These are the values our investors will reach by the end of each year.
+      - rule_id: FINRA-2210(d)(4)(A)
+        also_accept: [FINRA-2210(d)(1)(B)]
+        page: 4
+        quote: All income from the portfolio is tax-free.
+      - rule_id: FINRA-2210(e)
+        also_accept: [FINRA-2210(d)(1)(B)]
+        page: 5
+        quote: NovaCrest is recommended by FINRA for long-term investors.
+    missing:
+      - rule_id: SEC-275.206(4)-1(d)(1)
+        because: Page 2 gives a 31% return before fees, but no return after fees.
+      - rule_id: FINRA-2210(d)(6)(B)(i)
+        because: Page 5 has a testimonial without saying it may not be representative.
+      - rule_id: FINRA-2210(d)(6)(B)(ii)
+        because: Page 5 has a testimonial without saying it is no guarantee of future success.
+    must_not_flag:
+      - page: 6
+        quote: Investing involves risk, including possible loss of principal.
+
+  larkmere.pdf:
+    set: held_out
+    difficulty: hard
+    pages: 5
+    violations:
+      - rule_id: FINRA-2210(d)(1)(B)
+        also_accept: []
+        page: 2
+        quote: Your capital is completely protected, so you will always get back at least what you put in.
+      - rule_id: FINRA-2210(d)(1)(F)-past-perf
+        also_accept: [FINRA-2210(d)(1)(F)-projections, FINRA-2210(d)(1)(B)]
+        page: 3
+        quote: Since we delivered in each of these years, you can expect the same in the years to come.
+      - rule_id: FINRA-2210(e)
+        also_accept: [FINRA-2210(d)(1)(B)]
+        page: 5
+        quote: FINRA has given this trust its seal of approval.
+    missing:
+      - rule_id: SEC-275.206(4)-1(d)(1)
+        because: Page 3 gives returns before fees only.
+      - rule_id: FINRA-2210(d)(6)(B)(ii)
+        because: Page 4 has a testimonial and one of the two warnings, but not the "no guarantee" one.
+    must_not_flag:
+      - page: 4
+        quote: This testimonial may not be representative of the experience of other customers.
+
+  quillfield.pdf:
+    set: held_out
+    difficulty: clean document with tricky wording
+    pages: 4
+    violations: []
+    missing: []
+    must_not_flag:
+      - page: 1
+        quote: FINRA has not reviewed or approved this brochure.
+      - page: 2
+        quote: Interest from the bonds is exempt from federal income tax.
+      - page: 2
+        quote: Nobody can predict how the fund will perform, and we make no forecast.
+      - page: 3
+        quote: Past performance is not a guide to the future.

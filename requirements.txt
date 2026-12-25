@@ -1,0 +1,16 @@
+pymupdf
+pdfplumber
+python-docx
+reportlab
+pydantic
+pydantic-settings
+httpx
+pyyaml
+psycopg[binary]
+pgvector
+fastembed
+pytest
+fastapi
+uvicorn
+python-multipart
+celery[redis]

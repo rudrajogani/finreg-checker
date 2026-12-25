@@ -1,0 +1,7 @@
+# Only what the image needs. Above all, never the .env file with the API key.
+*
+!app
+!scripts
+!data/rules.yaml
+!requirements.lock.txt
+**/__pycache__

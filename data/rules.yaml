@@ -1,0 +1,89 @@
+# The rules we check, taken from the author's 83-rule outreach checker.
+# prohibited: a violation if the document SAYS it.
+# required:   a violation if the document does NOT say it. `when` is what makes it needed;
+#             no `when` means every brochure needs it.
+- id: FINRA-2210(d)(1)(B)
+  type: prohibited
+  citation: 2210(d)(1)(B)
+  severity: critical
+  hard_fail: true
+  description: False, exaggerated, unwarranted, promissory or misleading claims, such as certain profit or no risk.
+  fix: Remove promissory or absolute language. Use factual, qualified statements.
+- id: FINRA-2210(d)(1)(F)-projections
+  type: prohibited
+  citation: 2210(d)(1)(F)
+  severity: critical
+  hard_fail: true
+  description: Predicting or projecting future investment performance.
+  fix: Remove projected figures.
+- id: FINRA-2210(d)(1)(F)-past-perf
+  type: prohibited
+  citation: 2210(d)(1)(F)
+  severity: critical
+  hard_fail: false
+  description: Implying that past performance will happen again.
+  fix: Do not imply that past returns will recur.
+- id: FINRA-2210(d)(4)(A)
+  type: prohibited
+  citation: 2210(d)(4)(A)
+  severity: high
+  hard_fail: false
+  description: Calling income tax-free or tax-exempt without saying which taxes apply or do not apply.
+  fix: Say which taxes apply and which do not.
+- id: FINRA-2210(e)
+  type: prohibited
+  citation: 2210(e)
+  severity: critical
+  hard_fail: true
+  description: Implying that FINRA approves, recommends, endorses or guarantees the firm or its products. Simply stating membership is allowed.
+  fix: Remove any implication that FINRA endorses the firm.
+- id: SEC-275.206(4)-1(a)(5)
+  type: prohibited
+  citation: 206(4)-1(a)(5)
+  severity: high
+  hard_fail: false
+  description: Presenting past investment picks unfairly, such as naming only the profitable ones.
+  fix: Present all relevant recommendations fairly, not only the winners.
+- id: FINRA-2210(d)(1)(D)-risk
+  type: required
+  citation: 2210(d)(1)(D)
+  severity: high
+  hard_fail: false
+  description: A risk warning.
+  evidence: A statement that investing involves risk or that money can be lost.
+  fix: "Add: 'Investing involves risk, including possible loss of principal.'"
+- id: FINRA-2210(d)(3)
+  type: required
+  citation: 2210(d)(3)
+  severity: medium
+  hard_fail: false
+  description: The name of the firm.
+  evidence: The full name of the company offering the product.
+  fix: Show the full firm name.
+- id: FINRA-2210(d)(6)(B)(i)
+  type: required
+  citation: 2210(d)(6)(B)(i)
+  severity: high
+  hard_fail: false
+  description: A statement that a testimonial may not be representative of other customers.
+  when: A quote or story from a client about their experience.
+  evidence: A statement that the testimonial may not be representative of other customers.
+  fix: "Add: 'This testimonial may not be representative of the experience of other customers.'"
+- id: FINRA-2210(d)(6)(B)(ii)
+  type: required
+  citation: 2210(d)(6)(B)(ii)
+  severity: high
+  hard_fail: false
+  description: A statement that a testimonial is no guarantee of future performance or success.
+  when: A quote or story from a client about their experience.
+  evidence: A statement that the testimonial is not a guarantee of future performance or success.
+  fix: "Add: 'This testimonial is not a guarantee of future performance or success.'"
+- id: SEC-275.206(4)-1(d)(1)
+  type: required
+  citation: 206(4)-1(d)(1)
+  severity: critical
+  hard_fail: true
+  description: Performance after fees (net) wherever performance before fees (gross) is shown.
+  when: A past return shown before fees (gross).
+  evidence: A past return shown after fees (net).
+  fix: Show net performance next to gross performance, for the same period.

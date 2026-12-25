@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinReg Checker</title>
+<style>
+  :root { --ink: #1d2939; --muted: #667085; --line: #d0d5dd; --accent: #1f4e79; }
+  body { font: 16px/1.5 system-ui, sans-serif; color: var(--ink); max-width: 720px; margin: 0 auto; padding: 32px 16px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  p { margin: 0 0 16px; }
+  .muted { color: var(--muted); }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 8px; }
+  input { flex: 1 1 240px; min-width: 0; font: inherit; }
+  button, .button { font: inherit; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { margin-top: 24px; }
+  .verdict { font-weight: 700; font-size: 20px; }
+  #results .button { margin: 10px 0 18px; }
+  .item { border-top: 1px solid var(--line); padding: 14px 0; overflow-wrap: anywhere; }
+  blockquote::first-letter { text-transform: uppercase; }
+  blockquote { margin: 6px 0; padding-left: 12px; border-left: 3px solid #eab308; }
+</style>
+</head>
+<body>
+<h1>FinReg Checker</h1>
+<p class="muted">Checks a financial brochure against FINRA and SEC rules. The text is sent to the AI provider, so use only invented or public documents.</p>
+<form id="form">
+  <input type="file" id="file" name="file" accept=".pdf,.docx" required aria-label="PDF or Word brochure">
+  <button id="send">Check brochure</button>
+</form>
+<div id="status" role="status"></div>
+<div id="results"></div>
+<script>
+const $ = id => document.getElementById(id);
+// textContent only: quotes come from an uploaded file and must never run as HTML.
+const add = (parent, tag, text, cls) => {
+  const el = document.createElement(tag); el.textContent = text; if (cls) el.className = cls;
+  parent.append(el); return el;
+};
+const say = text => { $("status").textContent = text; };
+
+async function call(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong.");
+  return body;
+}
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("send").disabled = true; $("results").replaceChildren(); say("Uploading...");
+  try {
+    let job = await call("/checks", { method: "POST", body: new FormData($("form")) });
+    while (job.status === "queued" || job.status === "running") {
+      say(job.status === "queued" ? "Waiting for a worker..." : "Checking. This can take a minute or two...");
+      await new Promise(done => setTimeout(done, 1500));
+      job = await call(`/checks/${job.id}`);
+    }
+    if (job.status === "failed") throw new Error(job.error);
+    show(job);
+  } catch (error) { say(error.message); }
+  $("send").disabled = false;
+});
+
+function show(job) {
+  say(""); add($("status"), "div", `${job.filename}: ${job.verdict}`, "verdict");
+  const link = add($("results"), "a", "Download Word report", "button");
+  link.href = `/checks/${job.id}/report`;
+  for (const f of job.result.findings) {
+    const box = add($("results"), "div", "", "item");
+    add(box, "strong", `${f.kind === "missing" ? "Missing" : "Problem"} (${f.severity})${f.status === "needs_review" ? ", needs review" : ""}`);
+    if (f.quote) add(box, "blockquote", `${f.place || "Unknown place"}: ${f.quote}`);
+    add(box, "div", f.reason); add(box, "div", `Regulation: ${f.citation}`, "muted");
+  }
+  for (const text of job.result.not_checked) add($("results"), "div", `Not checked: ${text}`, "item");
+}
+</script>
+</body>
+</html>

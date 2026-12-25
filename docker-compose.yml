@@ -1,0 +1,81 @@
+# Start everything:  docker compose up -d --build
+# Then open          http://127.0.0.1:8100
+#
+# All ports are opened on this computer only (127.0.0.1), because there is no login yet.
+name: finreg-checker
+
+x-app: &app
+  image: finreg-checker
+  build: .
+  env_file: .env
+  environment: &app-env
+    DATABASE_URL: postgresql://finreg:finreg_local@db:5432/finreg
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_DIR: /srv/storage
+  volumes:
+    - storage:/srv/storage          # uploads and reports, shared by api and worker
+    - models:/srv/models            # the embedding model, downloaded once
+    - ./data/regulations:/srv/data/regulations:ro
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: finreg
+      POSTGRES_PASSWORD: finreg_local
+      POSTGRES_DB: finreg
+    ports:
+      # 5433 so it never clashes with your other projects on 5432
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finreg -d finreg"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes   # waiting jobs survive a restart
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  setup:   # loads the regulations into the database, then stops
+    <<: *app
+    command: python scripts/index_regulations.py
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8100:8000"
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 10s
+      start_period: 20s
+      retries: 5
+
+  worker:
+    <<: *app
+    # One check at a time, to stay inside the AI provider's limits.
+    command: celery -A app.worker worker --loglevel=INFO --concurrency=1
+    depends_on:
+      api: { condition: service_healthy }   # the api creates the checks table
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:
+  models:
